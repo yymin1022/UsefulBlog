@@ -41,3 +41,11 @@ export function isRobotSupported(slug: string): boolean {
 export function isSitemapSupported(slug: string): boolean {
     return slug !== PostCategory.PROJECT && slug !== PostCategory.POLICY;
 }
+
+export function isTagFilterSupported(slug: string): boolean {
+    return (
+        slug === PostCategory.BLOG ||
+        slug === PostCategory.PROJECT ||
+        slug === PostCategory.SOLVING
+    );
+}
