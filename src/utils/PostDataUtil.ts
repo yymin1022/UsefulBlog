@@ -11,7 +11,7 @@ export interface PostData {
     postURL: string;
 }
 
-function isSafeInput(input: string | null): boolean {
+export function isSafeInput(input: string | null): boolean {
     if (!input) return false;
     if (input.includes("/") || input.includes("\\") || input.includes("..")) {
         return false;
