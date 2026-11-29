@@ -1,13 +1,15 @@
-import React, { Suspense } from "react";
-import type { Metadata } from "next";
 import PostCard from "@/app/[type]/_component/PostCard/PostCard";
-import { getPostList, PostData } from "@/utils/PostDataUtil";
-import { redirect } from "next/navigation";
-import PostListLoading from "./loading";
-
-import { getCategoryNameEn, isAdSupported, isRobotSupported, PostCategory } from "@/utils/CategoryUtil";
+import TagFilter from "@/app/[type]/_component/TagFilter/TagFilter";
 import AdSense from "@/app/_component/AdSense/AdSense";
 import { ADSENSE_SLOTS } from "@/utils/adsense";
+import { getCategoryNameEn, isAdSupported, isRobotSupported, isTagFilterSupported, PostCategory } from "@/utils/CategoryUtil";
+import { getPostList, PostData } from "@/utils/PostDataUtil";
+import { CategoryTagInfo, getCategoryTagInfo } from "@/utils/TagDataUtil";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import React, { Suspense } from "react";
+import PostListLoading from "./loading";
 
 
 export async function generateMetadata({
@@ -29,8 +31,10 @@ export async function generateMetadata({
 
 export default async function PostListPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ type: string }>;
+    searchParams: Promise<{ tag?: string | string[] }>;
 }) {
     const { type } = await params;
     if (type === PostCategory.ABOUT) {
@@ -39,20 +43,59 @@ export default async function PostListPage({
 
     return (
         <Suspense fallback={<PostListLoading />}>
-            <PostListContent type={type} />
+            <PostListContent searchParams={searchParams} type={type} />
         </Suspense>
     );
 }
 
-async function PostListContent({ type }: { type: string }) {
-    const result = await getPostList(type);
-    const postList: PostData[] = result.RESULT_CODE === 200 ? result.RESULT_DATA.PostList : [];
+async function PostListContent({
+    searchParams,
+    type,
+}: {
+    searchParams: Promise<{ tag?: string | string[] }>;
+    type: string;
+}) {
+    const tagFilterSupported = isTagFilterSupported(type);
+    const [listResult, tagResult, resolvedSearchParams] = await Promise.all([
+        getPostList(type),
+        tagFilterSupported ? getCategoryTagInfo(type) : Promise.resolve(null),
+        searchParams,
+    ]);
 
-    const pinnedPosts = postList.filter((post) => post.postIsPinned);
-    const unpinnedPosts = postList.filter((post) => !post.postIsPinned);
+    const postList: PostData[] = listResult.RESULT_CODE === 200 ? listResult.RESULT_DATA.PostList : [];
+    const tagInfo: CategoryTagInfo | null =
+        tagResult && tagResult.RESULT_CODE === 200 ? tagResult.RESULT_DATA : null;
+
+    const rawTag = Array.isArray(resolvedSearchParams.tag)
+        ? resolvedSearchParams.tag[0]
+        : resolvedSearchParams.tag;
+    const selectedTag = tagInfo && rawTag ? rawTag.trim() : null;
+
+    const filteredPosts = selectedTag && tagInfo
+        ? (() => {
+              const tagPostIDs = Object.hasOwn(tagInfo.postsByTag, selectedTag)
+                  ? tagInfo.postsByTag[selectedTag]
+                  : [];
+              const matchedIDs = new Set(tagPostIDs);
+              return postList.filter((post) => matchedIDs.has(post.postID));
+          })()
+        : postList;
+
+    const pinnedPosts = filteredPosts.filter((post) => post.postIsPinned);
+    const unpinnedPosts = filteredPosts.filter((post) => !post.postIsPinned);
 
     return (
         <div className="w-full max-w-[1000px] flex flex-col mx-auto px-[16px] sm:px-[24px] py-[30px] lg:my-[50px] animate-fade-in-up select-none">
+
+            {/* ── Primary Tag Filter Bar ───────────────────────── */}
+            {tagInfo && tagInfo.tags.length > 0 && (
+                <TagFilter
+                    basePath={`/${type}`}
+                    selectedTag={selectedTag}
+                    tags={tagInfo.tags}
+                    totalCount={postList.length}
+                />
+            )}
 
             {/* ── Pinned / Featured Posts Section ─────────────── */}
             {pinnedPosts.length > 0 && (
@@ -93,6 +136,24 @@ async function PostListContent({ type }: { type: string }) {
                             <PostCard key={post.postID} post={post} postType={type} />
                         ))}
                     </div>
+                </div>
+            )}
+
+            {/* ── Empty State ──────────────────────────────────── */}
+            {filteredPosts.length === 0 && (
+                <div className="w-full py-[48px] flex flex-col items-center justify-center text-center border border-[#EEF2F6] rounded-[16px] bg-primary-blog_white">
+                    <p className={`text-[15px] text-primary-blog_gray font-nanum-r ${selectedTag ? "mb-[12px]" : ""}`}>
+                        {selectedTag ? "해당 태그에 속한 글이 없습니다." : "등록된 글이 없습니다."}
+                    </p>
+                    {selectedTag && (
+                        <Link
+                            href={`/${type}`}
+                            scroll={false}
+                            className="px-[14px] py-[6px] rounded-full bg-[#EEF2FF] text-primary-blog_blue text-[13px] font-medium hover:bg-primary-blog_blue hover:text-primary-blog_white transition-colors duration-200 font-nanum-r"
+                        >
+                            전체 보기
+                        </Link>
+                    )}
                 </div>
             )}
         </div>

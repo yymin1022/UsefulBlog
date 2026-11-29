@@ -4,6 +4,21 @@ import Skeleton from "@/app/_component/Skeleton/Skeleton";
 export default function PostListLoading() {
     return (
         <div className="w-full max-w-[1000px] flex flex-col mx-auto px-[16px] sm:px-[24px] py-[30px] lg:my-[50px] select-none">
+            {/* ── Tag Filter Bar Skeleton ──────────────────────── */}
+            <div className="w-full mb-[24px]">
+                <div className="flex items-center gap-[8px] mb-[10px]">
+                    <span className="w-[3px] h-[16px] bg-primary-blog_blue/15 rounded-full animate-pulse" />
+                    <span className="text-[12px] font-bold text-primary-blog_blue/20 uppercase tracking-widest font-nanum-b">Tags</span>
+                </div>
+                <div className="flex flex-row flex-wrap gap-[8px]">
+                    <Skeleton className="h-[30px] w-[68px] rounded-full" />
+                    <Skeleton className="h-[30px] w-[96px] rounded-full" />
+                    <Skeleton className="h-[30px] w-[76px] rounded-full" />
+                    <Skeleton className="h-[30px] w-[88px] rounded-full" />
+                    <Skeleton className="h-[30px] w-[82px] rounded-full" />
+                </div>
+            </div>
+
             {/* ── Featured Posts Section Skeleton ─────────────── */}
             <div className="w-full mb-[10px]">
                 <div className="flex items-center gap-[8px] mb-[6px]">
