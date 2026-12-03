@@ -1,4 +1,4 @@
-import { PostCategory } from "@/utils/CategoryUtil";
+import { isThumbnailSupported, PostCategory } from "@/utils/CategoryUtil";
 import { PostData } from "@/utils/PostDataUtil";
 import Link from "next/link";
 import React from "react";
@@ -10,19 +10,10 @@ interface PostCardDesktopProps {
 }
 
 const PostCardDesktop: React.FC<PostCardDesktopProps> = ({ post, postType }) => {
-    const { postDate, postID, postIsPinned, postTag, postTitle, postURL } = post;
+    const { postDate, postID, postTag, postTitle, postURL } = post;
     const isProject = postType === PostCategory.PROJECT;
-
-    let thumbFile = "thumb.png";
-    if (postType === PostCategory.SOLVING) {
-        if (postIsPinned) {
-            thumbFile = "thumb_boj.png";
-        } else {
-            thumbFile = "thumb_programmers.png";
-        }
-    }
-
-    const imageSrc = `/getPostImage?postType=${postType}&postID=${postURL}&srcID=${thumbFile}`;
+    const showThumbnail = isThumbnailSupported(postType);
+    const imageSrc = `/getPostImage?postType=${postType}&postID=${postURL}&srcID=thumb.png`;
     const postLink = isProject ? `/s/${postURL}` : `/${postType}/${postID}`;
 
     return (
@@ -34,16 +25,18 @@ const PostCardDesktop: React.FC<PostCardDesktopProps> = ({ post, postType }) => 
             <div className="w-full h-[155px] flex flex-row bg-primary-blog_white border border-[#EEF2F6] hover:border-primary-blog_blue/10 rounded-[16px] shadow-[0_4px_12px_rgba(0,0,0,0.02),0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_rgba(22,78,171,0.06)] hover:-translate-y-[2px] transition-all duration-300 ease-out overflow-hidden relative">
                 
                 {/* Polaroid Inset Image Container */}
-                <div className="p-[12px] pr-0 w-[142px] h-[155px] flex-shrink-0">
-                    <div className="w-full h-full rounded-[10px] overflow-hidden relative">
-                        <img
-                            src={imageSrc}
-                            alt={postTitle}
-                            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                            loading="lazy"
-                        />
+                {showThumbnail && (
+                    <div className="p-[12px] pr-0 w-[142px] h-[155px] flex-shrink-0">
+                        <div className="w-full h-full rounded-[10px] overflow-hidden relative">
+                            <img
+                                src={imageSrc}
+                                alt={postTitle}
+                                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                loading="lazy"
+                            />
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {/* Text Container */}
                 <div className="flex-1 h-[155px] flex flex-col justify-between px-[20px] py-[18px] min-w-0">

@@ -36,23 +36,11 @@ export async function generateMetadata({
         };
     }
 
-    const { PostTitle, PostTag, PostURL } = result.RESULT_DATA;
+    const { PostTitle, PostTag } = result.RESULT_DATA;
     const categoryName = getCategoryNameKo(type);
     const tagsString = PostTag && PostTag.length > 0 ? `. 태그: ${PostTag.join(", ")}` : "";
     const description = `Useful의 ${categoryName} 포스팅: ${PostTitle}${tagsString}`;
-
-    // Determine dynamic OG image
-    let imageUrl = "/logo.png";
-    if (type === PostCategory.SOLVING) {
-        if (id.startsWith("boj")) {
-            imageUrl = `/getPostImage?postType=${PostCategory.SOLVING}&postID=dummy&srcID=thumb_boj.png`;
-        } else if (id.startsWith("programmers")) {
-            imageUrl = `/getPostImage?postType=${PostCategory.SOLVING}&postID=dummy&srcID=thumb_programmers.png`;
-        }
-    } else {
-        const imageFolder = type === PostCategory.ABOUT ? id : PostURL;
-        imageUrl = `/getPostImage?postType=${type}&postID=${imageFolder}&srcID=post.png`;
-    }
+    const imageUrl = `/api/og?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`;
 
     return {
         title: PostTitle,

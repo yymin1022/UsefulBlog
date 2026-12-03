@@ -24,6 +24,7 @@ COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/next.config.mjs ./
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/src/fonts ./src/fonts
 
 # Install production-only dependencies using npm ci and clean cache
 RUN npm install --only=production && npm cache clean --force
