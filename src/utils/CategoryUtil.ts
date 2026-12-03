@@ -49,3 +49,7 @@ export function isTagFilterSupported(slug: string): boolean {
         slug === PostCategory.SOLVING
     );
 }
+
+export function isThumbnailSupported(slug: string): boolean {
+    return slug === PostCategory.PROJECT;
+}
