@@ -1,5 +1,8 @@
+import { PostCategory } from "@/utils/CategoryUtil";
+import { CDN_BASE_URL, fetchWithTimeout, getPostList, isSafeInput } from "@/utils/PostDataUtil";
 import { readFile } from "fs/promises";
 import { ImageResponse } from "next/og";
+import { NextRequest } from "next/server";
 import path from "path";
 
 export const runtime = "nodejs";
@@ -7,6 +10,7 @@ export const runtime = "nodejs";
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const BRAND_BLUE = "#164EAB";
+const OG_CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 
 let fontCache: Promise<[Buffer, Buffer]> | null = null;
 
@@ -24,9 +28,72 @@ function loadFonts(): Promise<[Buffer, Buffer]> {
     return fontCache;
 }
 
-export async function GET() {
+function getTitleFontSize(title: string): number {
+    const length = title.trim().length;
+    if (length <= 16) return 68;
+    if (length <= 28) return 56;
+    if (length <= 44) return 48;
+    if (length <= 64) return 40;
+    return 34;
+}
+
+async function fetchCustomPreview(postType: string, folderName: string): Promise<Response | null> {
+    if (!isSafeInput(postType) || !isSafeInput(folderName)) {
+        return null;
+    }
+
     try {
+        const url = `${CDN_BASE_URL}/${postType}/${folderName}/preview.png`;
+        const response = await fetchWithTimeout(url, { timeout: 3000 });
+        if (!response.ok) {
+            return null;
+        }
+
+        const buffer = await response.arrayBuffer();
+        return new Response(buffer, {
+            headers: {
+                "Content-Type": response.headers.get("content-type") || "image/png",
+                "Cache-Control": OG_CACHE_CONTROL,
+            },
+        });
+    } catch {
+        return null;
+    }
+}
+
+export async function GET(req: NextRequest) {
+    try {
+        const { searchParams } = new URL(req.url);
+        const type = searchParams.get("type");
+        const id = searchParams.get("id");
+
+        let title = "Useful Blog";
+        let tags: string[] = [];
+
+        if (isSafeInput(type) && isSafeInput(id)) {
+            const listResult = await getPostList(type!);
+            if (listResult.RESULT_CODE === 200) {
+                const post = listResult.RESULT_DATA.PostList.find((p) => p.postID === id);
+                const folderName = post
+                    ? (type === PostCategory.ABOUT ? id! : post.postURL)
+                    : id!;
+
+                const previewResponse = await fetchCustomPreview(type!, folderName);
+                if (previewResponse) {
+                    return previewResponse;
+                }
+
+                if (post) {
+                    title = post.postTitle || "Useful Blog";
+                    tags = Array.isArray(post.postTag) ? post.postTag.filter(Boolean) : [];
+                }
+            }
+        }
+
         const [fontBold, fontRegular] = await loadFonts();
+        const primaryTag = tags[0] ? `#${tags[0]}` : "";
+        const secondaryTags = tags.slice(1, 3).map((tag) => `#${tag}`);
+        const titleFontSize = getTitleFontSize(title);
 
         return new ImageResponse(
             (
@@ -38,13 +105,105 @@ export async function GET() {
                         alignItems: "center",
                         justifyContent: "center",
                         backgroundColor: "#FFFFFF",
-                        color: BRAND_BLUE,
-                        fontFamily: "NanumSquareB",
-                        fontWeight: 700,
-                        fontSize: 64,
+                        position: "relative",
+                        padding: "0 128px",
+                        fontFamily: "NanumSquareR",
                     }}
                 >
-                    Useful Blog
+                    {/* Top-left corner bracket */}
+                    <div
+                        style={{
+                            position: "absolute",
+                            top: 40,
+                            left: 40,
+                            width: 112,
+                            height: 112,
+                            borderTop: `14px solid ${BRAND_BLUE}`,
+                            borderLeft: `14px solid ${BRAND_BLUE}`,
+                            display: "flex",
+                        }}
+                    />
+
+                    {/* Bottom-right corner bracket */}
+                    <div
+                        style={{
+                            position: "absolute",
+                            bottom: 40,
+                            right: 40,
+                            width: 112,
+                            height: 112,
+                            borderBottom: `14px solid ${BRAND_BLUE}`,
+                            borderRight: `14px solid ${BRAND_BLUE}`,
+                            display: "flex",
+                        }}
+                    />
+
+                    {/* Subtle LR watermark */}
+                    <div
+                        style={{
+                            position: "absolute",
+                            bottom: 46,
+                            right: 76,
+                            display: "flex",
+                            fontSize: 164,
+                            fontFamily: "NanumSquareB",
+                            fontWeight: 700,
+                            color: "#E5E7EB",
+                            letterSpacing: "-0.03em",
+                            lineHeight: 1,
+                        }}
+                    >
+                        LR
+                    </div>
+
+                    {/* Top tags row */}
+                    <div
+                        style={{
+                            position: "absolute",
+                            top: 68,
+                            left: 84,
+                            right: 84,
+                            display: "flex",
+                            flexDirection: "row",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            fontSize: 30,
+                            color: "#C4C9D4",
+                        }}
+                    >
+                        <div style={{ display: "flex" }}>{primaryTag}</div>
+                        <div
+                            style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "flex-end",
+                                lineHeight: 1.3,
+                            }}
+                        >
+                            {secondaryTags.map((tag) => (
+                                <div key={tag} style={{ display: "flex" }}>
+                                    {tag}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Centered post title */}
+                    <div
+                        style={{
+                            display: "flex",
+                            textAlign: "center",
+                            justifyContent: "center",
+                            color: BRAND_BLUE,
+                            fontFamily: "NanumSquareB",
+                            fontWeight: 700,
+                            fontSize: titleFontSize,
+                            lineHeight: 1.35,
+                            wordBreak: "keep-all",
+                        }}
+                    >
+                        {title}
+                    </div>
                 </div>
             ),
             {
@@ -65,7 +224,7 @@ export async function GET() {
                     },
                 ],
                 headers: {
-                    "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+                    "Cache-Control": OG_CACHE_CONTROL,
                 },
             }
         );
