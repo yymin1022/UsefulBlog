@@ -54,10 +54,6 @@ export default function PostListLoading() {
 const CardSkeleton = () => {
     return (
         <div className="w-full h-[155px] flex flex-row border border-[#EEF2F6] rounded-[16px] shadow-[0_4px_12px_rgba(0,0,0,0.01)] my-[10px] bg-primary-blog_white overflow-hidden">
-            {/* Mock Image (Polaroid Inset style) */}
-            <div className="p-[12px] pr-0 w-[142px] h-[155px] flex-shrink-0">
-                <Skeleton className="w-full h-full rounded-[10px]" />
-            </div>
             {/* Mock Text */}
             <div className="flex-1 h-[155px] flex flex-col justify-between px-[20px] py-[18px] min-w-0">
                 <div className="flex flex-col text-left">
