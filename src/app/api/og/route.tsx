@@ -138,7 +138,7 @@ export async function GET(req: NextRequest) {
                         }}
                     />
 
-                    {/* Subtle LR watermark */}
+                    {/* Subtle USEFUL watermark */}
                     <div
                         style={{
                             position: "absolute",
@@ -153,7 +153,7 @@ export async function GET(req: NextRequest) {
                             lineHeight: 1,
                         }}
                     >
-                        LR
+                        USEFUL
                     </div>
 
                     {/* Top tags row */}
