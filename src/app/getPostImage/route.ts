@@ -1,6 +1,5 @@
-import { getPostImage } from "@/utils/PostDataUtil";
+import { createPostImageResponse, getPostImage } from "@/utils/PostDataUtil";
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
 
 export async function POST(req: NextRequest) {
     try {
@@ -41,26 +40,7 @@ export async function GET(req: NextRequest) {
             return NextResponse.redirect(`${origin}/logo.png`, 307);
         }
 
-        const ext = path.extname(srcID).toLowerCase();
-        let contentType = "image/png";
-        if (ext === ".jpg" || ext === ".jpeg") {
-            contentType = "image/jpeg";
-        } else if (ext === ".gif") {
-            contentType = "image/gif";
-        } else if (ext === ".svg") {
-            contentType = "image/svg+xml";
-        } else if (ext === ".webp") {
-            contentType = "image/webp";
-        }
-
-        const fileBuffer = Buffer.from(result.RESULT_DATA.ImageData, "base64");
-
-        return new Response(fileBuffer, {
-            headers: {
-                "Content-Type": contentType,
-                "Cache-Control": "public, max-age=31536000, immutable"
-            }
-        });
+        return createPostImageResponse(result.RESULT_DATA.ImageData, srcID);
     } catch (error: any) {
         return new Response(error.message || "Internal server error", { status: 500 });
     }
