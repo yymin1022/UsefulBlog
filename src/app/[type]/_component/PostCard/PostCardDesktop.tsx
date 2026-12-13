@@ -1,5 +1,5 @@
 import { isThumbnailSupported, PostCategory } from "@/utils/CategoryUtil";
-import { PostData } from "@/utils/PostDataUtil";
+import { getPostThumbnailSrc, PostData } from "@/utils/PostDataUtil";
 import Link from "next/link";
 import React from "react";
 import { FaGithub } from "react-icons/fa6";
@@ -13,7 +13,7 @@ const PostCardDesktop: React.FC<PostCardDesktopProps> = ({ post, postType }) => 
     const { postDate, postID, postTag, postTitle, postURL } = post;
     const isProject = postType === PostCategory.PROJECT;
     const showThumbnail = isThumbnailSupported(postType);
-    const imageSrc = `/getPostImage?postType=${postType}&postID=${postURL}&srcID=thumb.png`;
+    const imageSrc = getPostThumbnailSrc(postType, post);
     const postLink = isProject ? `/s/${postURL}` : `/${postType}/${postID}`;
 
     return (

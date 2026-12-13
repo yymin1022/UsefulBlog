@@ -7,6 +7,7 @@ export interface PostData {
     postID: string;
     postIsPinned: boolean;
     postTag: string[];
+    postThumbnail?: string;
     postTitle: string;
     postURL: string;
 }
@@ -211,4 +212,46 @@ export const getPostImage = async (postType: string, postID: string, srcID: stri
 
     return resultData;
 };
+
+const IMAGE_CONTENT_TYPES: Record<string, string> = {
+    ".gif": "image/gif",
+    ".jpeg": "image/jpeg",
+    ".jpg": "image/jpeg",
+    ".svg": "image/svg+xml",
+    ".webp": "image/webp",
+};
+
+/**
+ * Converts base64-encoded image data into a cacheable binary HTTP response.
+ */
+export function createPostImageResponse(imageData: string, srcID: string): Response {
+    const ext = path.extname(srcID).toLowerCase();
+    const contentType = IMAGE_CONTENT_TYPES[ext] ?? "image/png";
+    const fileBuffer = Buffer.from(imageData, "base64");
+
+    return new Response(fileBuffer, {
+        headers: {
+            "Content-Type": contentType,
+            "Cache-Control": "public, max-age=31536000, immutable"
+        }
+    });
+}
+
+/**
+ * Resolves the thumbnail image source for a post from an external URL, local file, or default thumbnail route.
+ */
+export function getPostThumbnailSrc(postType: string, post: PostData): string {
+    const thumbnail = post.postThumbnail?.trim();
+    const baseQuery = `postType=${encodeURIComponent(postType)}&postID=${encodeURIComponent(post.postURL)}`;
+
+    if (!thumbnail) {
+        return `/getPostThumbnail?${baseQuery}`;
+    }
+
+    if (/^https?:\/\//i.test(thumbnail)) {
+        return thumbnail;
+    }
+
+    return `/getPostImage?${baseQuery}&srcID=${encodeURIComponent(thumbnail)}`;
+}
 
