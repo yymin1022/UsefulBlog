@@ -13,7 +13,7 @@ const PostCardDesktop: React.FC<PostCardDesktopProps> = ({ post, postType }) => 
     const { postDate, postID, postTag, postTitle, postURL } = post;
     const isProject = postType === PostCategory.PROJECT;
     const showThumbnail = isThumbnailSupported(postType);
-    const imageSrc = `/getPostImage?postType=${postType}&postID=${postURL}&srcID=thumb.png`;
+    const imageSrc = `/getPostThumbnail?postType=${postType}&postID=${postURL}`;
     const postLink = isProject ? `/s/${postURL}` : `/${postType}/${postID}`;
 
     return (
