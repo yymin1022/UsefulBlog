@@ -7,6 +7,7 @@ export interface PostData {
     postID: string;
     postIsPinned: boolean;
     postTag: string[];
+    postThumbnail?: string;
     postTitle: string;
     postURL: string;
 }
@@ -234,5 +235,23 @@ export function createPostImageResponse(imageData: string, srcID: string): Respo
             "Cache-Control": "public, max-age=31536000, immutable"
         }
     });
+}
+
+/**
+ * Resolves the thumbnail image source for a post from an external URL, local file, or default thumbnail route.
+ */
+export function getPostThumbnailSrc(postType: string, post: PostData): string {
+    const thumbnail = post.postThumbnail?.trim();
+    const baseQuery = `postType=${encodeURIComponent(postType)}&postID=${encodeURIComponent(post.postURL)}`;
+
+    if (!thumbnail) {
+        return `/getPostThumbnail?${baseQuery}`;
+    }
+
+    if (/^https?:\/\//i.test(thumbnail)) {
+        return thumbnail;
+    }
+
+    return `/getPostImage?${baseQuery}&srcID=${encodeURIComponent(thumbnail)}`;
 }
 
