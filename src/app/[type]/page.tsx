@@ -2,12 +2,12 @@ import PostCard from "@/app/[type]/_component/PostCard/PostCard";
 import TagFilter from "@/app/[type]/_component/TagFilter/TagFilter";
 import AdSense from "@/app/_component/AdSense/AdSense";
 import { ADSENSE_SLOTS } from "@/utils/adsense";
-import { getCategoryNameEn, isAdSupported, isRobotSupported, isTagFilterSupported, PostCategory } from "@/utils/CategoryUtil";
+import { getCategoryNameEn, isAdSupported, isRobotSupported, isTagFilterSupported, isValidCategory, PostCategory } from "@/utils/CategoryUtil";
 import { getPostList, PostData } from "@/utils/PostDataUtil";
 import { CategoryTagInfo, getCategoryTagInfo } from "@/utils/TagDataUtil";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import React, { Suspense } from "react";
 import PostListLoading from "./loading";
 
@@ -20,8 +20,11 @@ export async function generateMetadata({
     const { type } = await params;
     const categoryName = getCategoryNameEn(type);
     return {
-        title: `${categoryName} - Useful Blog`,
+        title: categoryName,
         description: `Useful의 IT블로그: ${categoryName} 포스팅 목록`,
+        alternates: {
+            canonical: type === PostCategory.ABOUT ? `/${PostCategory.ABOUT}/Useful` : `/${type}`,
+        },
         robots: {
             index: isRobotSupported(type),
             follow: isRobotSupported(type),
@@ -37,6 +40,10 @@ export default async function PostListPage({
     searchParams: Promise<{ tag?: string | string[] }>;
 }) {
     const { type } = await params;
+    if (!isValidCategory(type)) {
+        notFound();
+    }
+
     if (type === PostCategory.ABOUT) {
         redirect(`/${PostCategory.ABOUT}/Useful`);
     }
