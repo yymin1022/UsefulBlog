@@ -45,6 +45,9 @@ export async function generateMetadata({
     return {
         title: PostTitle,
         description,
+        alternates: {
+            canonical: `/${type}/${id}`,
+        },
         robots: {
             index: isRobotSupported(type),
             follow: isRobotSupported(type),
