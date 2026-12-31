@@ -35,7 +35,7 @@ export function isLinkCardSupported(slug: string): boolean {
 }
 
 export function isRobotSupported(slug: string): boolean {
-    return slug !== PostCategory.POLICY;
+    return isValidCategory(slug) && slug !== PostCategory.POLICY;
 }
 
 export function isSitemapSupported(slug: string): boolean {
@@ -52,4 +52,8 @@ export function isTagFilterSupported(slug: string): boolean {
 
 export function isThumbnailSupported(slug: string): boolean {
     return slug === PostCategory.PROJECT;
+}
+
+export function isValidCategory(slug: string): slug is PostCategory {
+    return Object.values(PostCategory).includes(slug as PostCategory);
 }
