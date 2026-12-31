@@ -20,8 +20,11 @@ export async function generateMetadata({
     const { type } = await params;
     const categoryName = getCategoryNameEn(type);
     return {
-        title: `${categoryName} - Useful Blog`,
+        title: categoryName,
         description: `Useful의 IT블로그: ${categoryName} 포스팅 목록`,
+        alternates: {
+            canonical: type === PostCategory.ABOUT ? `/${PostCategory.ABOUT}/Useful` : `/${type}`,
+        },
         robots: {
             index: isRobotSupported(type),
             follow: isRobotSupported(type),
