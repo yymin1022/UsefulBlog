@@ -2,12 +2,12 @@ import PostCard from "@/app/[type]/_component/PostCard/PostCard";
 import TagFilter from "@/app/[type]/_component/TagFilter/TagFilter";
 import AdSense from "@/app/_component/AdSense/AdSense";
 import { ADSENSE_SLOTS } from "@/utils/adsense";
-import { getCategoryNameEn, isAdSupported, isRobotSupported, isTagFilterSupported, PostCategory } from "@/utils/CategoryUtil";
+import { getCategoryNameEn, isAdSupported, isRobotSupported, isTagFilterSupported, isValidCategory, PostCategory } from "@/utils/CategoryUtil";
 import { getPostList, PostData } from "@/utils/PostDataUtil";
 import { CategoryTagInfo, getCategoryTagInfo } from "@/utils/TagDataUtil";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import React, { Suspense } from "react";
 import PostListLoading from "./loading";
 
@@ -37,6 +37,10 @@ export default async function PostListPage({
     searchParams: Promise<{ tag?: string | string[] }>;
 }) {
     const { type } = await params;
+    if (!isValidCategory(type)) {
+        notFound();
+    }
+
     if (type === PostCategory.ABOUT) {
         redirect(`/${PostCategory.ABOUT}/Useful`);
     }
